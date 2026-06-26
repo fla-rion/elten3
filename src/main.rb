@@ -1,12 +1,12 @@
 # A part of Elten - EltenLink / Elten Network desktop client.
 # Copyright (C) 2014-2026 Dawid Pieper
-# Elten is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3. 
-# Elten is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details. 
-# You should have received a copy of the GNU General Public License along with Elten. If not, see <https://www.gnu.org/licenses/>. 
+# Elten is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3.
+# Elten is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+# You should have received a copy of the GNU General Public License along with Elten. If not, see <https://www.gnu.org/licenses/>.
 
 class Object
   include EltenAPI
-  end
+end
 
 def mac_quit_shortcut_request
   EltenWindow.consume_quit_shortcut_request
@@ -21,25 +21,25 @@ FileUtils.mkdir_p(Dirs.eltendata)
 end
 
 begin
-Log.head("Starting Elten")
-Log.head("Elten version: #{Elten.version.to_s}")
-Log.head("Ruby version: #{RUBY_DESCRIPTION.to_s}")
-    loop_update_window
-        Configuration.volume=50 if Configuration.volume==nil
-      $mainthread = Thread::current
-      $currentthread=$mainthread
+  Log.head("Starting Elten")
+  Log.head("Elten version: #{Elten.version.to_s}")
+  Log.head("Ruby version: #{RUBY_DESCRIPTION.to_s}")
+  loop_update_window
+  Configuration.volume=50 if Configuration.volume==nil
+  $mainthread = Thread::current
+  $currentthread=$mainthread
   $LOAD_PATH << "."
 end
-  begin
+begin
   #main
   # Make scene object (title screen)
-    if $toscene != true
+  if $toscene != true
     $scene = Scene_Loading.new if $tomain == nil and $updating != true and $downloading != true
-  $scene = Scene_Main.new if $tomain == true
-  $scene = Scene_Update.new if $updating == true
-  $scene = $scene if $downloading == true
-end
-$toscene = false
+    $scene = Scene_Main.new if $tomain == true
+    $scene = Scene_Update.new if $updating == true
+    $scene = $scene if $downloading == true
+  end
+  $toscene = false
   # Call main method as long as $scene is effective
   loop do
   $scene=Scene_Loading.new if $restart==true
@@ -62,7 +62,8 @@ $toscene = false
           Log.warning("Session token invalidation failed on shutdown: #{$!.class}: #{$!.message}") if defined?(Log)
         end
       end
-      play_sound("logout")
+    end
+    play_sound("logout")
     delay(1)
           speech_wait
               $exit = true
@@ -77,23 +78,23 @@ $toscene = false
     else
       $exit_runproc=platform_update_install_command(installer, silent: false)
     end
+    end
   end
-  end
-          rescue Hangup
+rescue Hangup
   loop_update_window
   $toscene = true
   retry
 rescue Reset
-key_update
+  key_update
   $DEBUG=true if key_held?(0x10)
   play_sound("signal") if key_held?(0x10)
   retry
 rescue SystemExit
   if $immediateexit!=true
-  loop_update
-  quit if key_held?(0x73) || mac_quit_shortcut_request
-          play_sound("listbox_focus") if $exit==nil
-  $toscene = true
+    loop_update
+    quit if key_held?(0x73) || mac_quit_shortcut_request
+    play_sound("listbox_focus") if $exit==nil
+    $toscene = true
     retry if $exit == nil
   end
 rescue Exception => error
@@ -119,56 +120,56 @@ rescue Exception => error
     LocalConfig.save
     FileCache.get_caches.each{|a|a.save}
     Log.debug("Closing processes")
-  if $procs!=nil  
-  for o in $procs
-terminate_process_handle(o)
+    if $procs!=nil
+      $procs.each do |o|
+        terminate_process_handle(o)
+      end
     end
-  end
-  if $exitdonotclean!=true && Dirs.temp!=nil
-  Log.info("Cleaning up temporary files")
-  FileUtils.rm_rf(Dirs.temp)
-  end
-  Log.info("Exiting Elten")
+    if $exitdonotclean!=true && Dirs.temp!=nil
+      Log.info("Cleaning up temporary files")
+      FileUtils.rm_rf(Dirs.temp)
+    end
+    Log.info("Exiting Elten")
     EltenTray.hide if defined?(EltenTray)
     if $exit_runproc!=nil
       Log.debug("Starting queued Processes")
       run($exit_runproc, false, $exit_runproc_path, false)
       exit_process(0)
-      end
     end
-    end;begin
-  rescue Exception
+  end
+end;begin
+rescue Exception
   if $updating != true and $start != nil and $downloading != true
-        speak("Critical error occurred: "+$!.message)
+    speak("Critical error occurred: "+$!.message)
     speech_wait
     sleep(0.5)
-    speak("Do you want to send the errror report?")
+    speak("Do you want to send the error report?")
     speech_wait
     if selector(["No","Yes"])== 1
       sleep(0.15)
       bug
     end
-sel = ListBox.new(["Copy error report to clipboard","Restart","Try again","Rescue mode","Abort"],header: "What to do?",index: 0,flags: ListBox::Flags::AnyDir, quiet: false)
-loop do
-  loop_update
-  sel.update
-  if key_pressed?(:key_enter)
-    if sel.index > 0
-    break
-  else
-    msg = $!.to_s+"\r\n"+$@.to_s
-    Clipboard.text=msg
-    speak("Copied to clipboard")
+    sel = ListBox.new(["Copy error report to clipboard","Restart","Try again","Rescue mode","Abort"],header: "What to do?",index: 0,flags: ListBox::Flags::AnyDir, quiet: false)
+    loop do
+      loop_update
+      sel.update
+      if key_pressed?(:key_enter)
+        if sel.index > 0
+          break
+        else
+          msg = $!.to_s+"\r\n"+$@.to_s
+          Clipboard.text=msg
+          speak("Copied to clipboard")
+        end
+      end
     end
-  end
-  end
     case sel.index
     when 1
       $toscene = false
       retry
-      when 2
-        $toscene = true
-        retry
+    when 2
+      $toscene = true
+      retry
     when 3
       speak("Rescue mode")
       speech_wait
@@ -184,25 +185,25 @@ loop do
       end
       case @sel.index
       when 0
-              fail
-        when 1
+        fail
+      when 1
         $scene = Scene_Update.new
         $toscene = true
         retry
-        when 2
-          insert_scene($scene) if $scenes != nil
-          $scene = Scene_Forum.new
-                    $toscene = true
-                    retry
-          when 3
-            insert_scene($scene) if $scenes != nil
-            $scene = Scene_Messages.new
-            $toscene = true      
-            retry
+      when 2
+        insert_scene($scene) if $scenes != nil
+        $scene = Scene_Forum.new
+        $toscene = true
+        retry
+      when 3
+        insert_scene($scene) if $scenes != nil
+        $scene = Scene_Messages.new
+        $toscene = true
+        retry
       end
-        when 4
-    fail if $DEBUG == true
-  end
+    when 4
+      fail if $DEBUG == true
+    end
   end
   if $updating == true
     retry
